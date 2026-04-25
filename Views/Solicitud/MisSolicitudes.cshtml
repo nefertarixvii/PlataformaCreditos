@@ -1,0 +1,103 @@
+@model PlataformaCreditos.Controllers.MisSolicitudesViewModel
+@{
+    ViewData["Title"] = "Mis Solicitudes";
+}
+
+<h1>Mis Solicitudes de Crédito</h1>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5>Filtros de Búsqueda</h5>
+    </div>
+    <div class="card-body">
+        <form asp-action="MisSolicitudes" method="get" class="row g-3">
+            <div class="col-md-2">
+                <label class="form-label">Estado</label>
+                <select name="estado" class="form-select" asp-items="Html.GetEnumSelectList<PlataformaCreditos.Models.EstadoSolicitud>()">
+                    <option value="">Todos</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Monto Mín.</label>
+                <input type="number" name="montoMin" class="form-control" step="0.01" min="0" 
+                       value="@Model.Filtros.MontoMin" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Monto Máx.</label>
+                <input type="number" name="montoMax" class="form-control" step="0.01" min="0"
+                       value="@Model.Filtros.MontoMax" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Fecha Inicio</label>
+                <input type="date" name="fechaInicio" class="form-control" 
+                       value="@Model.Filtros.FechaInicio?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Fecha Fin</label>
+                <input type="date" name="fechaFin" class="form-control"
+                       value="@Model.Filtros.FechaFin?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+            </div>
+        </form>
+        
+        @if (ViewData.ModelState.ErrorCount > 0)
+        {
+            <div class="alert alert-danger mt-3">
+                @foreach (var error in ViewData.ModelState.Where(m => m.Value.Errors.Count > 0).SelectMany(m => m.Value.Errors))
+                {
+                    <p class="mb-0">@error.ErrorMessage</p>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Listado de Solicitudes -->
+@if (Model.Solicitudes.Any())
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Monto</th>
+                <th>Fecha</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var solicitud in Model.Solicitudes)
+            {
+                <tr>
+                    <td>@solicitud.Id</td>
+                    <td>S/ @solicitud.MontoSolicitado.ToString("N2")</td>
+                    <td>@solicitud.FechaSolicitud.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        <span class="badge 
+                            @(solicitud.Estado == PlataformaCreditos.Models.EstadoSolicitud.Pendiente ? "bg-warning" :
+                              solicitud.Estado == PlataformaCreditos.Models.EstadoSolicitud.Aprobado ? "bg-success" : "bg-danger")">
+                            @solicitud.Estado
+                        </span>
+                    </td>
+                    <td>
+                        <a asp-action="Detalle" asp-route-id="@solicitud.Id" class="btn btn-sm btn-info">Ver Detalle</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="alert alert-info">
+        No se encontraron solicitudes con los filtros aplicados.
+    </div>
+}
+
+<div class="mt-3">
+    <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Volver al Inicio</a>
+    <a asp-action="Crear" class="btn btn-primary">Nueva Solicitud</a>
+</div>
