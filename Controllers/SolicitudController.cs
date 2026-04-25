@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PlataformaCreditos.Data;
 using PlataformaCreditos.Models;
+using PlataformaCreditos.Extensions;
 using System.Linq;
 using System.Threading.Tasks;
 
